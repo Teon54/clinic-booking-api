@@ -1,5 +1,7 @@
 # Clinic Booking & CRM API
 
+[![tests](https://github.com/Teon54/clinic-booking-api/actions/workflows/tests.yml/badge.svg)](https://github.com/Teon54/clinic-booking-api/actions/workflows/tests.yml)
+
 > **فارسی:** یک API رزرو آنلاین نوبت و مدیریت ارتباط با بیمار (CRM) برای کلینیک‌های دندان‌پزشکی و زیبایی، ساخته‌شده با Laravel. شامل احراز هویت با Sanctum، دسترسی نقش‌محور (مدیر، پزشک، پذیرش، بیمار)، محاسبه اسلات‌های خالی بر اساس برنامه کاری پزشک با کش Redis، جلوگیری از رزرو هم‌زمان یک نوبت، پرداخت آنلاین (درایور آزمایشی با ساختار آماده زرین‌پال)، یادآوری نوبت با صف (Queue) و گزارش‌های مدیریتی است.
 
 A production-style REST API for dental & beauty clinics: online appointment
