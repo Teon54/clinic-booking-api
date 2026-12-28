@@ -17,8 +17,11 @@ use Illuminate\Support\Facades\Cache;
  * Working windows come from the weekly schedule, optionally overridden by a
  * date exception (day off or custom hours). Slots are generated in steps of
  * the service duration and any slot overlapping an occupied appointment is
- * removed. Results are cached; BookingService bumps a per-doctor/day version
- * key on every write so stale availability is never served after a booking.
+ * removed. Results are cached, and every write that can change the slot list
+ * invalidates them: BookingService bumps a per-doctor/day version key on
+ * booking/cancellation, replacing the weekly schedule bumps a per-doctor
+ * schedule version, and the service duration is part of the cache key, so
+ * stale availability is never served after any of those changes.
  */
 class AvailabilityService
 {
@@ -26,7 +29,10 @@ class AvailabilityService
     public function slotsFor(User $doctor, Service $service, CarbonImmutable $date): array
     {
         $version = (int) Cache::get($this->versionKey($doctor, $date), 1);
-        $key = "availability:{$doctor->id}:{$service->id}:{$date->toDateString()}:v{$version}";
+        $scheduleVersion = (int) Cache::get($this->scheduleVersionKey($doctor->id), 1);
+        // Duration is in the key: changing it orphans entries computed with
+        // the old slot length instead of serving them until they expire.
+        $key = "availability:{$doctor->id}:{$service->id}:{$service->duration_minutes}:{$date->toDateString()}:s{$scheduleVersion}:v{$version}";
 
         return Cache::remember($key, now()->addMinutes(5), fn () => $this->compute($doctor, $service, $date));
     }
@@ -40,9 +46,27 @@ class AvailabilityService
         Cache::increment($key);
     }
 
+    /**
+     * Invalidate cached availability for every date of a doctor. Used when
+     * the weekly schedule is replaced, which can change any future day —
+     * unlike a booking or a date exception, which only affect one day.
+     */
+    public function invalidateSchedule(User|int $doctor): void
+    {
+        $doctorId = $doctor instanceof User ? $doctor->id : $doctor;
+        $key = $this->scheduleVersionKey($doctorId);
+        Cache::add($key, 1, now()->addDays(30));
+        Cache::increment($key);
+    }
+
     private function versionKey(User $doctor, CarbonImmutable $date): string
     {
         return "availability-version:{$doctor->id}:{$date->toDateString()}";
+    }
+
+    private function scheduleVersionKey(int $doctorId): string
+    {
+        return "availability-schedule-version:{$doctorId}";
     }
 
     /** @return list<array{starts_at: string, ends_at: string}> */

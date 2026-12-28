@@ -19,8 +19,9 @@ gateway-agnostic payment layer.
 - **Schedules** — weekly working hours per doctor plus date exceptions
   (days off / custom hours).
 - **Availability** — free slots computed from working windows minus booked
-  appointments, cached for 5 minutes with a per-doctor/day version key that is
-  bumped on every booking/cancellation, so stale slots are never served.
+  appointments, cached for 5 minutes with version keys that are bumped on
+  every booking/cancellation and on weekly-schedule replacement (the service
+  duration is part of the cache key too), so stale slots are never served.
   Works with the Redis cache store in Docker and falls back to any Laravel
   cache driver locally.
 - **Booking integrity** — double-booking is prevented in three layers: a
@@ -54,7 +55,7 @@ gateway-agnostic payment layer.
 | Database | MySQL 8.4 (Docker) / SQLite (local & tests) |
 | Cache & queue | Redis 7 (Docker) / database driver (local) |
 | Containers | Docker Compose: nginx + PHP-FPM + queue worker + MySQL + Redis |
-| Tests | PHPUnit feature tests (19 tests) |
+| Tests | PHPUnit feature + unit tests (27 tests) |
 
 ## Architecture
 

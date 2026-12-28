@@ -38,6 +38,8 @@ class ScheduleController extends Controller
             }
         });
 
+        $this->availability->invalidateSchedule($doctor);
+
         return $this->index($doctor);
     }
 
